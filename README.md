@@ -45,4 +45,4 @@ https://social-archive.github.io/jnj/ 는 Bachata Social World Cup이 공개한 
 
 - `public/jnj/index.html`: 화면(한국어·영어). `public/jnj/rp.js`: 계산. `public/jnj/data/<대회>.json`: 대회 한 개의 라운드별 결과.
 - 검증: `jnj.test.js`가 공개된 확정 범위·과반 수와 심사위원별 순위가 맞는지 전 행을 확인합니다.
-- 대회를 더할 때는 결과 표를 같은 형식의 JSON으로 만들어 `data/`에 넣습니다. 지금은 `index.html`이 `wcf2026.json` 하나만 읽습니다.
+- 대회를 더할 때는 결과 표를 같은 형식의 JSON으로 만들어 `data/`에 넣습니다. 지금은 `index.html`이 `korea2026.json`(한국 예선 2026) 하나만 읽습니다.

@@ -48,7 +48,7 @@ const T = {
   ko: {
     title: "Jack & Jill 순위 리포트", sub: "왜 이 순위가 됐는지, 심사위원 한 명 한 명의 순위로 풉니다.",
     search: "이름, 나라, 번호로 찾기", leader: "리더", follower: "팔로워", back: "← 전체 목록", bib: "번호",
-    Preliminaries: "예선", Quarterfinals: "8강", Semifinals: "준결승", Finals: "결승",
+    Preliminaries: "예선", Quarterfinals: "8강", Semifinals: "준결승", Finals: "결승", Final: "결승",
     reached: (r, n) => `${r} ${n}위`, of: n => `${n}명 중`, adv: "통과", out: "탈락", pathH: "라운드별 등수",
     headline: (name, r, rank, n) => `${name} 님은 ${r}에서 ${n}명 중 ${rank}위였습니다.`,
     how: "이 대회는 점수를 더하지 않습니다. 심사위원마다 순위를 매기고, 심사위원 과반이 몇 등 안에 넣었는지로 등수를 정합니다.",
@@ -76,7 +76,7 @@ const T = {
   en: {
     title: "Jack & Jill placement reports", sub: "Why you placed where you did, judge by judge.",
     search: "Search by name, country or bib", leader: "Leaders", follower: "Followers", back: "← All dancers", bib: "Bib",
-    Preliminaries: "Preliminaries", Quarterfinals: "Quarterfinals", Semifinals: "Semifinals", Finals: "Finals",
+    Preliminaries: "Preliminaries", Quarterfinals: "Quarterfinals", Semifinals: "Semifinals", Finals: "Finals", Final: "Final",
     reached: (r, n) => `${r}, #${n}`, of: n => `of ${n}`, adv: "Advanced", out: "Out", pathH: "Round by round",
     headline: (name, r, rank, n) => `${name} placed ${rank} of ${n} in the ${r}.`,
     how: "This competition does not add up points. Each judge ranks the dancers, and a place goes to whoever a majority of judges put inside the smallest top-N.",
@@ -106,7 +106,7 @@ let lang = localStorage.getItem("jnj-lang") || (navigator.language.startsWith("k
 const t = () => T[lang];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const app = document.getElementById("app");
-const ev = await (await fetch("./data/wcf2026.json")).json();
+const ev = await (await fetch("./data/korea2026.json")).json();
 const jname = (round, j) => ev.judges[j] || round.peers?.[j] || j;
 
 function shell(body) {
