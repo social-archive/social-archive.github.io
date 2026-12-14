@@ -44,3 +44,25 @@ export function leanings(steps) {
     .map(([judge, d]) => ({ judge, avg: sum(d) / d.length })).sort((a, b) => sign * (b.avg - a.avg));
   return { higher: pick(-1), lower: pick(1) };
 }
+
+// 한글 검색: 한글과 로마자 이름을 같은 자음 뼈대로 바꿔 견준다(강대우 ↔ Daewoo Kang). 모음과 표기 차이(k/g, r/l)는 버린다.
+const INI = ["g", "g", "n", "d", "d", "l", "m", "b", "b", "s", "s", "", "j", "j", "j", "g", "d", "b", "h"];
+const FIN = ["", "g", "g", "g", "n", "n", "n", "d", "l", "l", "l", "l", "l", "l", "l", "l", "m", "b", "b", "d", "d", "ng", "d", "d", "g", "d", "b", ""];
+export const skeleton = s => s.toLowerCase()
+  .replace(/[가-힣]/g, c => { const n = c.charCodeAt(0) - 0xac00; return INI[Math.floor(n / 588)] + FIN[n % 28]; })
+  .normalize("NFD").replace(/ch/g, "j").replace(/[sptk]h/g, m => m[0])
+  .replace(/[kcq]/g, "g").replace(/t/g, "d").replace(/[pfv]/g, "b").replace(/r/g, "l").replace(/z/g, "j").replace(/x/g, "gs")
+  .replace(/[^bdghjlmns]/g, "").replace(/(.)\1+/g, "$1"); // 겹친 자음은 하나로(슬릭 ↔ Sleek)
+const subseq = (k, n) => { let i = 0; for (const c of n) if (c === k[i]) i++; return i === k.length; };
+
+export function matches(query, row) {
+  const plain = s => s.toLowerCase().replace(/\s+/g, ""), q = plain(query);
+  if (!q || plain(`${row.name} ${row.country} #${row.bib}`).includes(q)) return true;
+  if (!/[가-힣]/.test(q)) return false;
+  if (["한국", "대한민국"].includes(q) && row.country.startsWith("Korea")) return true;
+  const k = skeleton(q), parts = row.name.split(/\s+/).map(skeleton);
+  const joined = [parts.join(""), [...parts].reverse().join("")];
+  // shortcut: 뼈대가 3자 이상이면 글자 하나가 끼어도 맞춘다(마빈 ↔ marvin). 엉뚱한 이름이 섞이면 댄서 한글 이름을 데이터에 넣는다.
+  const loose = n => k.length > 2 && n[0] === k[0] && n.length - k.length <= 1 && subseq(k, n);
+  return k.length > 1 && (joined.some(n => n.includes(k)) || [...parts, ...joined].some(loose));
+}

@@ -29,3 +29,13 @@ test("journey, standings and leanings", () => {
   const l = leanings(steps);
   ok(l.higher.every(x => x.avg < 0) && l.lower.every(x => x.avg > 0));
 });
+import { matches, skeleton } from "./public/jnj/rp.js";
+test("Korean search finds romanized names", () => {
+  const leaders = standings(ev, "leader").map(s => s.row), hit = q => leaders.filter(r => matches(q, r)).map(r => r.bib);
+  ok(hit("강대우").includes("1"));
+  ok(hit("서마빈").includes("67")); ok(hit("마빈").includes("67")); ok(hit("권민용").includes("9"));
+  deepEqual(hit("강대우"), ["1"]); deepEqual(hit("마빈"), ["67"]);
+  deepEqual(hit("marvin"), ["67"]); deepEqual(hit("#67"), ["67"]);
+  equal(leaders.filter(r => matches("한국", r)).length, leaders.filter(r => r.country.startsWith("Korea")).length);
+  equal(skeleton("Kweon"), skeleton("권")); equal(hit("").length, 68);
+});
