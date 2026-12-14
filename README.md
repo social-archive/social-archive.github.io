@@ -38,3 +38,11 @@ Supabase Authentication → URL Configuration의 Redirect URLs에 `https://socia
 | is_public | 공개 발행 여부. 명시적으로 true인 결과만 로그인 없는 화면에 노출 |
 
 브리핑 API는 순위순 최대 500건을 반환합니다. 주제별 순위 기준과 히스토리가 확정되면 발행 단위·페이지네이션을 확장합니다. 현재 화면은 순위를 다시 계산하지 않습니다.
+
+## Jack & Jill 순위 리포트 (`/jnj/`)
+
+https://social-archive.github.io/jnj/ 는 Bachata Social World Cup이 공개한 결과를 댄서별로 풀어 주는 비공식 정적 페이지입니다. 리서치 랭크 화면과 별개이고 백엔드를 쓰지 않습니다.
+
+- `public/jnj/index.html`: 화면(한국어·영어). `public/jnj/rp.js`: 계산. `public/jnj/data/<대회>.json`: 대회 한 개의 라운드별 결과.
+- 검증: `jnj.test.js`가 공개된 확정 범위·과반 수와 심사위원별 순위가 맞는지 전 행을 확인합니다.
+- 대회를 더할 때는 결과 표를 같은 형식의 JSON으로 만들어 `data/`에 넣습니다. 지금은 `index.html`이 `wcf2026.json` 하나만 읽습니다.

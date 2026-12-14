@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ececec">
+<meta name="description" content="Jack & Jill placement reports: why each dancer placed where they did, judge by judge.">
+<title>Jack &amp; Jill 순위 리포트</title>
+<style>
+:root{color-scheme:light;--page:#ececec;--ink:#1d1d1f;--soft:#626268;--line:#3a3a3c;--divider:#b4b4b9;--selected:#0a2fd8;--hover:#e3e3e5;--blue:#0a5fd1;--in:#dfe6ff;--out:#f2f2f2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:var(--ink);background:var(--page);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}body{margin:0;word-break:keep-all}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+h1,h2,h3,p{margin:0}h1{font-size:21px}h2{font-size:18px}h3{font-size:15px}
+a{color:var(--blue);text-underline-offset:3px}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+header p{color:var(--soft);font-size:13px}header .sp{flex:1;min-width:200px}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn:hover{background:var(--hover)}.btn[aria-pressed=true]{background:var(--selected);color:#fff;border-color:var(--selected)}
+.panel{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.panel>*+*{margin-top:10px}
+.soft{color:var(--soft);font-size:13px}
+input[type=search]{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;background:#fff}
+.tabs{display:flex;gap:8px;margin:12px 0}
+ol.list{list-style:none;margin:0;padding:0}
+ol.list a{display:flex;gap:12px;align-items:baseline;padding:10px 4px;border-top:1px solid var(--divider);text-decoration:none;color:inherit}
+ol.list a:hover{background:var(--hover)}
+.num{font-variant-numeric:tabular-nums;min-width:2.4em;font-weight:700}
+.grow{flex:1;min-width:0}
+.path{display:flex;flex-wrap:wrap;gap:6px 14px;font-variant-numeric:tabular-nums}
+.path b{font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--divider);border-radius:8px;padding:3px 8px;font-size:13px;font-variant-numeric:tabular-nums;background:var(--out)}
+.chip.in{background:var(--in);border-color:var(--selected)}
+.chip b{font-weight:700}
+ul.facts{margin:0;padding-left:18px}ul.facts li+li{margin-top:6px}
+.tag{font-size:12px;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.rh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+footer{color:var(--soft);font-size:13px;margin-top:24px}footer p+p{margin-top:6px}
+</style>
+</head>
+<body>
+<main id="app"><p class="soft">Loading…</p></main>
+<script type="module">
+import { analyze, journey, standings, leanings, rolesOf } from "./rp.js";
+
+const T = {
+  ko: {
+    title: "Jack & Jill 순위 리포트", sub: "왜 이 순위가 됐는지, 심사위원 한 명 한 명의 순위로 풉니다.",
+    search: "이름, 나라, 번호로 찾기", leader: "리더", follower: "팔로워", back: "← 전체 목록", bib: "번호",
+    Preliminaries: "예선", Quarterfinals: "8강", Semifinals: "준결승", Finals: "결승",
+    reached: (r, n) => `${r} ${n}위`, of: n => `${n}명 중`, adv: "통과", out: "탈락", pathH: "라운드별 등수",
+    headline: (name, r, rank, n) => `${name} 님은 ${r}에서 ${n}명 중 ${rank}위였습니다.`,
+    how: "이 대회는 점수를 더하지 않습니다. 심사위원마다 순위를 매기고, 심사위원 과반이 몇 등 안에 넣었는지로 등수를 정합니다.",
+    window: (maj, m, N, k) => `심사위원 ${m}명의 과반은 ${maj}명입니다. ${N}등 안에서 처음 과반이 찼고, 그 안에 넣은 심사위원은 ${k}명이었습니다.`,
+    chips: N => `심사위원별 순위입니다. 파란 칸은 ${N}등 안에 넣은 심사위원입니다.`,
+    cutPass: (cut, c, maj) => `통과선은 ${cut}위였습니다. ${cut}등 안에 넣은 심사위원은 ${c}명으로, 과반 ${maj}명을 채웠습니다.`,
+    cutFail: (cut, c, maj) => `통과선은 ${cut}위였습니다. ${cut}등 안에 넣은 심사위원은 ${c}명이었고, 과반은 ${maj}명입니다.`,
+    cutOdd: (cut, c) => `통과선은 ${cut}위였습니다. ${cut}등 안에 넣은 심사위원은 ${c}명이었습니다.`,
+    ahead: (name, rank) => `바로 앞 ${rank}위 ${name}: `, behind: (name, rank) => `바로 뒤 ${rank}위 ${name}: `,
+    w_window: (a, b) => `더 좁은 범위에서 과반이 찼습니다(${a}등 안 대 ${b}등 안).`,
+    w_majority: (N, a, b) => `같은 ${N}등 안에서 과반이 더 컸습니다(${a}명 대 ${b}명).`,
+    w_sum: (a, b) => `범위와 과반이 같아 순위 합이 작은 쪽이 앞섰습니다(${a} 대 ${b}).`,
+    w_other: "범위, 과반, 순위 합이 모두 같아 그다음 기준(수석 심사위원 또는 범위 넓히기)으로 갈렸습니다.",
+    best: (j, a) => `가장 높게 본 심사위원: ${j} (${a}등)`, worst: (j, a) => `가장 낮게 본 심사위원: ${j} (${a}등)`,
+    firsts: c => `1등으로 꼽은 심사위원: ${c}명`,
+    sumSame: r => `순위 합으로만 줄을 세워도 ${r}위로 같습니다.`,
+    sumDiff: (s, r) => `순위 합으로만 줄을 세웠다면 ${s}위였습니다. 과반 방식에서는 ${r}위입니다.`,
+    coi: "* 이해관계가 있어 직접 매기지 않고 다른 심사위원 평균으로 채운 칸",
+    peers: "결승에서는 상대 역할 결승 진출자 6명도 순위를 매깁니다.",
+    leanH: "라운드마다 같은 방향이었던 심사위원", leanHi: "매번 최종 등수보다 높게 봄", leanLo: "매번 최종 등수보다 낮게 봄",
+    leanNone: "두 라운드 이상에서 매번 같은 방향으로 본 심사위원은 없습니다.",
+    foot1: "공식 사이트가 공개한 결과를 다시 정리한 비공식 페이지입니다. 등수와 심사위원별 순위는 공개된 그대로이고, 설명 문장은 그 숫자에서 계산했습니다.",
+    foot2: "원본", fetched: "받은 날", notfound: "댄서를 찾지 못했습니다.",
+  },
+  en: {
+    title: "Jack & Jill placement reports", sub: "Why you placed where you did, judge by judge.",
+    search: "Search by name, country or bib", leader: "Leaders", follower: "Followers", back: "← All dancers", bib: "Bib",
+    Preliminaries: "Preliminaries", Quarterfinals: "Quarterfinals", Semifinals: "Semifinals", Finals: "Finals",
+    reached: (r, n) => `${r}, #${n}`, of: n => `of ${n}`, adv: "Advanced", out: "Out", pathH: "Round by round",
+    headline: (name, r, rank, n) => `${name} placed ${rank} of ${n} in the ${r}.`,
+    how: "This competition does not add up points. Each judge ranks the dancers, and a place goes to whoever a majority of judges put inside the smallest top-N.",
+    window: (maj, m, N, k) => `A majority of the ${m} judges is ${maj}. The majority was first reached at top ${N}, where ${k} judges had this dancer.`,
+    chips: N => `Each judge's ranking. Blue cells are the judges who had this dancer in their top ${N}.`,
+    cutPass: (cut, c, maj) => `The cut was place ${cut}. ${c} judges had this dancer in their top ${cut}, which meets the majority of ${maj}.`,
+    cutFail: (cut, c, maj) => `The cut was place ${cut}. ${c} judges had this dancer in their top ${cut}; a majority is ${maj}.`,
+    cutOdd: (cut, c) => `The cut was place ${cut}. ${c} judges had this dancer in their top ${cut}.`,
+    ahead: (name, rank) => `Just ahead, #${rank} ${name}: `, behind: (name, rank) => `Just behind, #${rank} ${name}: `,
+    w_window: (a, b) => `reached a majority in a smaller window (top ${a} against top ${b}).`,
+    w_majority: (N, a, b) => `had a bigger majority in the same top ${N} (${a} judges against ${b}).`,
+    w_sum: (a, b) => `same window and majority, so the lower sum of rankings went first (${a} against ${b}).`,
+    w_other: "window, majority and sum were all equal, so a later rule decided (head judge or a wider window).",
+    best: (j, a) => `Highest ranking: ${j} (#${a})`, worst: (j, a) => `Lowest ranking: ${j} (#${a})`,
+    firsts: c => `Judges who ranked this dancer first: ${c}`,
+    sumSame: r => `Ordering by the sum of rankings alone gives the same place, ${r}.`,
+    sumDiff: (s, r) => `Ordering by the sum of rankings alone would give place ${s}. Relative placement gives ${r}.`,
+    coi: "* Conflict of interest: filled with the average of the other judges",
+    peers: "In the final, the six finalists of the other role also rank the dancers.",
+    leanH: "Judges who leaned the same way every round", leanHi: "Ranked this dancer above the final place every time", leanLo: "Ranked this dancer below the final place every time",
+    leanNone: "No judge who scored two or more rounds leaned the same way every time.",
+    foot1: "An unofficial page that re-presents results published on the official site. Places and judges' rankings are as published; the explanations are computed from those numbers.",
+    foot2: "Source", fetched: "Fetched", notfound: "Dancer not found.",
+  },
+};
+let lang = localStorage.getItem("jnj-lang") || (navigator.language.startsWith("ko") ? "ko" : "en");
+const t = () => T[lang];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const app = document.getElementById("app");
+const ev = await (await fetch("./data/wcf2026.json")).json();
+const jname = (round, j) => ev.judges[j] || round.peers?.[j] || j;
+
+function shell(body) {
+  document.documentElement.lang = lang; document.title = t().title;
+  app.innerHTML = `<header><div class="sp"><h1>${t().title}</h1><p>${esc(ev.name)} · ${esc(ev.place)} · ${esc(ev.date)}</p></div>
+    <button class="btn" id="lang" type="button">${lang === "ko" ? "English" : "한국어"}</button></header>${body}
+    <footer><p>${t().foot1}</p><p>${t().foot2}: <a href="${esc(ev.source)}" rel="noopener">${esc(ev.source)}</a> · ${t().fetched} ${esc(ev.fetched)}</p></footer>`;
+  document.getElementById("lang").onclick = () => { lang = lang === "ko" ? "en" : "ko"; localStorage.setItem("jnj-lang", lang); route(); };
+}
+
+function home(role, q = "") {
+  const roles = rolesOf(ev);
+  shell(`<div class="panel"><p>${t().sub}</p><p class="soft">${t().how}</p>
+    <input id="q" type="search" placeholder="${t().search}" aria-label="${t().search}" value="${esc(q)}" autocomplete="off"></div>
+    <div class="tabs">${roles.map(r => `<a class="btn" href="#/${r}" aria-pressed="${r === role}">${t()[r]}</a>`).join("")}</div>
+    <div class="panel"><ol class="list" id="list"></ol></div>`);
+  const all = standings(ev, role), list = document.getElementById("list"), input = document.getElementById("q");
+  const draw = () => {
+    const k = input.value.trim().toLowerCase();
+    list.innerHTML = all.filter(s => !k || `${s.row.name} ${s.row.country} ${s.row.bib}`.toLowerCase().includes(k))
+      .map(s => `<li><a href="#/${role}/${esc(s.row.bib)}"><span class="num">${s.place}</span><span class="grow">${esc(s.row.name)} <span class="soft">${esc(s.row.country)} · #${esc(s.row.bib)}</span></span><span class="soft">${t().reached(t()[s.round.name], s.row.rank)}</span></a></li>`).join("");
+  };
+  input.oninput = draw; draw();
+}
+
+function whyText(kind, a, b) { // a가 b보다 앞
+  const sum = r => r.marks.reduce((x, y) => x + y, 0);
+  return kind === "window" ? t().w_window(a.topN, b.topN) : kind === "majority" ? t().w_majority(a.topN, a.k, b.k)
+    : kind === "sum" ? t().w_sum(sum(a), sum(b)) : t().w_other;
+}
+
+function roundCard({ round, row }) {
+  const a = analyze(round, row), x = t(), facts = [x.window(a.maj, row.m, row.topN, row.k)];
+  if (round.cut) facts.push(row.adv === (a.inCut >= a.maj) ? (row.adv ? x.cutPass : x.cutFail)(round.cut, a.inCut, a.maj) : x.cutOdd(round.cut, a.inCut));
+  if (a.prev) facts.push(esc(x.ahead(a.prev.row.name, a.prev.row.rank)) + whyText(a.prev.why, a.prev.row, row));
+  if (a.next) facts.push(esc(x.behind(a.next.row.name, a.next.row.rank)) + whyText(a.next.why, row, a.next.row));
+  const hi = a.order[0], lo = a.order.at(-1);
+  facts.push(esc(x.best(jname(round, hi.judge), hi.mark)) + " · " + esc(x.worst(jname(round, lo.judge), lo.mark)));
+  if (round.final) facts.push(x.firsts(a.firsts));
+  facts.push(a.sumRank === row.rank ? x.sumSame(row.rank) : x.sumDiff(a.sumRank, row.rank));
+  const tag = round.final ? "" : `<span class="tag">${row.adv ? x.adv : x.out}</span>`;
+  return `<section class="panel"><div class="rh"><h2>${x[round.name]} · ${row.rank} <span class="soft">${x.of(a.n)}</span></h2>${tag}</div>
+    <p class="soft">${x.chips(row.topN)}${round.peers ? " " + x.peers : ""}</p>
+    <div class="chips">${a.order.map(o => `<span class="chip${o.mark <= row.topN ? " in" : ""}" title="${esc(jname(round, o.judge))}">${esc(o.judge)} <b>#${o.mark}</b>${o.coi ? "*" : ""}</span>`).join("")}</div>
+    ${a.order.some(o => o.coi) ? `<p class="soft">${x.coi}</p>` : ""}
+    <ul class="facts">${facts.map(f => `<li>${f}</li>`).join("")}</ul></section>`;
+}
+
+function report(role, bib) {
+  const steps = journey(ev, role, bib), x = t();
+  if (!steps.length) return shell(`<p><a class="btn" href="#/${role}">${x.back}</a></p><div class="panel">${x.notfound}</div>`);
+  const last = steps.at(-1), me = last.row, lean = leanings(steps);
+  const names = (list, round) => list.map(l => esc(jname(round, l.judge))).join(", ");
+  shell(`<p style="margin-bottom:12px"><a class="btn" href="#/${role}">${x.back}</a></p>
+    <section class="panel"><h2>${esc(me.name)}</h2><p class="soft">${esc(me.country)} · ${x[role]} · ${x.bib} ${esc(me.bib)}</p>
+      <p>${esc(x.headline(me.name, x[last.round.name], me.rank, last.round.rows.length))}</p>
+      <h3>${x.pathH}</h3><div class="path">${steps.map(s => `<span>${x[s.round.name]} <b>${s.row.rank}</b> <span class="soft">/ ${s.round.rows.length}</span></span>`).join("<span class='soft'>→</span>")}</div>
+      <p class="soft">${x.how}</p></section>
+    ${[...steps].reverse().map(roundCard).join("")}
+    ${steps.length > 1 ? `<section class="panel"><h2>${x.leanH}</h2>${lean.higher.length || lean.lower.length ? `<ul class="facts">
+      ${lean.higher.length ? `<li>${x.leanHi}: ${names(lean.higher, last.round)}</li>` : ""}${lean.lower.length ? `<li>${x.leanLo}: ${names(lean.lower, last.round)}</li>` : ""}</ul>` : `<p>${x.leanNone}</p>`}</section>` : ""}`);
+  scrollTo(0, 0);
+}
+
+function route() {
+  const [, role, bib] = location.hash.split("/"), roles = rolesOf(ev);
+  const r = roles.includes(role) ? role : roles[0];
+  bib ? report(r, decodeURIComponent(bib)) : home(r);
+}
+addEventListener("hashchange", route); route();
+</script>
+</body>
+</html>
