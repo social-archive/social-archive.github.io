@@ -52,7 +52,7 @@ const MID = ["a", "e", "ya", "ye", "o", "e", "yo", "ye", "o", "wa", "we", "we", 
 const FIN = ["", "g", "g", "g", "n", "n", "n", "d", "l", "l", "l", "l", "l", "l", "l", "l", "m", "b", "b", "d", "d", "ng", "d", "d", "g", "d", "b", ""];
 const hangul = (s, mid) => s.replace(/[가-힣]/g, c => { const n = c.charCodeAt(0) - 0xac00; return INI[Math.floor(n / 588)] + (mid ? MID[Math.floor(n / 28) % 21] : "") + FIN[n % 28]; });
 // 로마자 규칙은 로마자 토막에만 건다. 한글에서 나온 "eu"(대우 → d-e-u)를 ㅡ로 다시 읽으면 안 된다.
-const latin = (s, f) => s.toLowerCase().replace(/[^가-힣]+/g, t => f(t.normalize("NFD").replace(/ch/g, "j").replace(/[sptk]h/g, m => m[0])
+const latin = (s, f) => s.toLowerCase().replace(/[^가-힣]+/g, t => f(t.normalize("NFD").replace(/tion/g, "sion").replace(/r(?![aeiouy])/g, "").replace(/c(?=[eiy])/g, "s").replace(/ch/g, "j").replace(/[sptk]h/g, m => m[0])
   .replace(/[kcq]/g, "g").replace(/t/g, "d").replace(/[pfv]/g, "b").replace(/r/g, "l").replace(/z/g, "j").replace(/x/g, "gs")));
 export const skeleton = s => hangul(latin(s, t => t), false).replace(/[^bdghjlmns]/g, "").replace(/(.)\1+/g, "$1");
 // uo: ㅓ를 u로 적는 이름(Jung, Hyun)을 위해 u를 o로 읽은 열쇠도 만든다.
