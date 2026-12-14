@@ -32,7 +32,7 @@ test("journey, standings and leanings", () => {
 import { matches, skeleton } from "./public/jnj/rp.js";
 test("Korean search finds romanized names", () => {
   const leaders = standings(ev, "leader").map(s => s.row), hit = q => leaders.filter(r => matches(q, r)).map(r => r.bib);
-  ok(hit("강대우").includes("1"));
+  ok(hit("강대우").includes("1")); deepEqual(hit("대우"), ["1"]);
   ok(hit("서마빈").includes("67")); ok(hit("마빈").includes("67")); ok(hit("권민용").includes("9"));
   deepEqual(hit("강대우"), ["1"]); deepEqual(hit("마빈"), ["67"]);
   deepEqual(hit("marvin"), ["67"]); deepEqual(hit("#67"), ["67"]);

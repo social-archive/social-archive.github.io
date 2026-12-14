@@ -62,22 +62,22 @@ ul.facts{margin:0;padding-left:18px}ul.facts li+li{margin-top:6px}
 svg.strip circle,svg.strip .bd,svg.strip .mk{transform-box:fill-box;transform-origin:center}
 svg.strip .bd{transform-origin:left center}
 svg.strip.wait circle,svg.strip.wait .mk{opacity:0}svg.strip.wait .bd{transform:scaleX(0)}
-svg.strip.go circle{animation:pop .45s cubic-bezier(.2,1.4,.4,1) backwards}
-svg.strip.go .bd{animation:grow .5s ease-out backwards}
-svg.strip.go .mk{animation:rise .4s ease-out backwards}
+svg.strip.go circle{animation:pop .2s ease-out backwards}
+svg.strip.go .bd{animation:grow .2s ease-out backwards}
+svg.strip.go .mk{animation:rise .2s ease-out backwards}
 .stage{display:grid;gap:14px}
 .grid{display:grid;grid-template-columns:3.2em repeat(3,1fr) 5.4em;gap:8px;align-items:center;text-align:center;max-width:460px}
 .grid .hd{font-size:12px;color:var(--soft);font-weight:600}
 .grid .nm{font-weight:700;text-align:left;font-size:17px}
-.cell{position:relative;height:44px;border-radius:12px;background:var(--out);display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:background .4s,box-shadow .4s,opacity .4s}
-.cell>*{grid-area:1/1;transition:opacity .45s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.cell{position:relative;height:44px;border-radius:12px;background:var(--out);display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:background .18s,box-shadow .18s,opacity .18s}
+.cell>*{grid-area:1/1;transition:opacity .18s,transform .18s ease-out}
 .cell .rk{opacity:0;transform:scale(.4);font-weight:700}
 .stage[data-ranked] .cell .sc{opacity:0;transform:translateY(-10px) scale(.7)}
 .stage[data-ranked] .cell .rk{opacity:1;transform:none}
 .cell.hit{background:var(--selected);color:#fff;box-shadow:0 0 0 4px var(--in)}
 .cell.dim{opacity:.35}
 .res{height:44px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
-.res>*{grid-area:1/1;transition:opacity .4s,transform .4s}
+.res>*{grid-area:1/1;transition:opacity .18s,transform .18s}
 .res .won{opacity:0;transform:translateX(-8px);font-weight:700;color:#fff;background:var(--me);border-radius:999px;padding:2px 10px;white-space:nowrap;font-size:13px}
 .res.done .won{opacity:1;transform:none}.res.done .sm,.stage[data-ranked] .res .sm{opacity:0}
 .res .sm.max{font-weight:700}
@@ -94,7 +94,7 @@ footer{color:var(--soft);font-size:13px;margin-top:24px}footer p+p{margin-top:6p
 <body>
 <main id="app"><p class="soft">Loading…</p></main>
 <script type="module">
-import { analyze, journey, standings, leanings, rolesOf, matches } from "./rp.js?v=6"; // rp.js를 고치면 숫자를 올린다. 브라우저에 남은 옛 rp.js와 새 화면이 섞이면 빈 화면이 된다.
+import { analyze, journey, standings, leanings, rolesOf, matches } from "./rp.js?v=8"; // rp.js를 고치면 숫자를 올린다. 브라우저에 남은 옛 rp.js와 새 화면이 섞이면 빈 화면이 된다.
 
 const T = {
   ko: {
@@ -181,9 +181,7 @@ const app = document.getElementById("app");
 const ev = await (await fetch("./data/korea2026.json?v=3")).json();
 const jname = (round, j) => ev.judges[j] || round.peers?.[j] || j;
 
-let timer;
 function shell(body) {
-  clearInterval(timer);
   document.documentElement.lang = lang; document.title = t().title;
   app.innerHTML = `<header><div class="sp"><h1>${t().title}</h1><p>${esc(ev.name)} · ${esc(ev.place)} · ${esc(ev.date)}</p></div>
     <button class="btn" id="lang" type="button">${lang === "ko" ? "English" : "한국어"}</button></header>${body}
@@ -223,8 +221,8 @@ function strip(round, row, a) {
     <rect class="bd" x="${px(1) - 8}" y="${top - 12}" width="${px(row.topN) - px(1) + 16}" height="${base - top + 20}" rx="6" fill="var(--in)"/>
     <line x1="${L}" x2="${W - R}" y1="${base + 8}" y2="${base + 8}" stroke="var(--divider)"/>
     ${cutX === null ? "" : `<line x1="${cutX}" x2="${cutX}" y1="${top - 12}" y2="${base + 8}" stroke="var(--line)" stroke-dasharray="4 3"/><text x="${cutX}" y="9" text-anchor="${anchor(cutX)}">${x.cutL(round.cut)}</text>`}
-    ${dots.map((d, i) => `<circle style="animation-delay:${200 + i * 90}ms" cx="${d.cx}" cy="${base - d.lvl * step}" r="5.5" ${d.mark <= row.topN ? 'fill="var(--selected)" stroke="#fff"' : 'fill="#fff" stroke="var(--gray)"'} stroke-width="2"><title>${esc(jname(round, d.judge))} #${d.mark}</title></circle>`).join("")}
-    <g class="mk" style="animation-delay:${400 + dots.length * 90}ms"><path d="M${meX} ${base + 10}l6 9h-12z" fill="var(--me)"/><text class="me" x="${meX}" y="${base + 32}" text-anchor="${anchor(meX)}">${x.meL(row.rank)}</text></g>
+    ${dots.map((d, i) => `<circle style="animation-delay:${i * 25}ms" cx="${d.cx}" cy="${base - d.lvl * step}" r="5.5" ${d.mark <= row.topN ? 'fill="var(--selected)" stroke="#fff"' : 'fill="#fff" stroke="var(--gray)"'} stroke-width="2"><title>${esc(jname(round, d.judge))} #${d.mark}</title></circle>`).join("")}
+    <g class="mk" style="animation-delay:${dots.length * 25}ms"><path d="M${meX} ${base + 10}l6 9h-12z" fill="var(--me)"/><text class="me" x="${meX}" y="${base + 32}" text-anchor="${anchor(meX)}">${x.meL(row.rank)}</text></g>
     ${meX > 70 ? `<text x="${L}" y="${base + 32}">1</text>` : ""}${meX < W - 70 ? `<text x="${W - R}" y="${base + 32}" text-anchor="end">${n}</text>` : ""}</svg>
     <div class="legend"><span><i class="band"></i>${x.band(row.topN)}</span><span><i></i>${x.inWin(row.topN)}</span><span><i class="o"></i>${x.outWin}</span>${round.cut ? `<span><i class="cut"></i>${x.cutL(round.cut)}</span>` : ""}</div>`;
 }
@@ -276,7 +274,7 @@ function howPage() {
     <section class="panel"><div class="stage" id="stage"><div class="grid"><span></span>${[1, 2, 3].map(j => `<span class="hd">${x.judgeL} ${j}</span>`).join("")}<span class="hd">${x.sumL}</span>
       ${scores.map((row, d) => `<span class="nm">${names[d]}</span>${row.map((v, j) => `<span class="cell" data-d="${d}" data-r="${ranks[d][j]}"><span class="sc">${v.toFixed(1)}</span><span class="rk">${ranks[d][j]}${x.rankOf}</span></span>`).join("")}<span class="res" data-d="${d}"><span class="sm${d === 1 ? " max" : ""}">${sum(row)}</span><span class="won"></span></span>`).join("")}</div>
       <p class="cap" id="cap" aria-live="polite"></p>
-      <div class="ctl"><button class="btn" id="prev" type="button">${x.prev}</button><span class="pips">${x.caps.map(() => "<i></i>").join("")}</span><button class="btn" id="next" type="button">${x.next}</button></div></div></section>
+      <div class="ctl"><button class="btn" id="prev" type="button">${x.prev}</button><span class="pips">${x.caps.map(() => "<i></i>").join("")}</span><button class="btn" id="next" type="button" style="background:var(--selected);color:#fff;border-color:var(--selected)">${x.next}</button></div></div></section>
     <section class="panel"><h3>${x.h4}</h3><ol>${x.h4l.map(l => `<li>${l}</li>`).join("")}</ol></section>
     <section class="panel"><h3>${x.h5}</h3><p>${x.h5p}</p>
       <p class="soft">${x.exL(x[r0.name], ex.rank)}</p>${strip(r0, ex, analyze(r0, ex))}</section></div>`);
@@ -297,17 +295,16 @@ function howPage() {
     stage.querySelectorAll(".pips i").forEach((p, i) => p.classList.toggle("on", i === step));
     document.getElementById("next").textContent = step === last ? x.replay : x.next;
   };
-  const stop = () => clearInterval(timer);
-  document.getElementById("prev").onclick = () => { stop(); show(step - 1); };
-  document.getElementById("next").onclick = () => { stop(); show(step === last ? 0 : step + 1); };
-  show(0); timer = setInterval(() => step === last ? stop() : show(step + 1), 3600); // 처음 한 번은 저절로 넘어간다
+  document.getElementById("prev").onclick = () => show(step - 1);
+  document.getElementById("next").onclick = () => show(step === last ? 0 : step + 1);
+  show(0); // 저절로 넘기지 않는다. 읽는 속도는 보는 사람이 정한다.
   animate(); scrollTo(0, 0);
 }
 
 // 화면에 들어온 점 그림만 움직인다. 관찰자를 못 쓰면 그냥 그려 둔다.
 function animate() {
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.replace("wait", "go"); io.unobserve(e.target); } }), { threshold: .4 });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.replace("wait", "go"); io.unobserve(e.target); } }), { threshold: .1 });
   document.querySelectorAll("svg.strip").forEach(el => { el.classList.add("wait"); io.observe(el); });
 }
 

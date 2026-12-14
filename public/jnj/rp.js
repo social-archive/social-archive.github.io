@@ -45,24 +45,30 @@ export function leanings(steps) {
   return { higher: pick(-1), lower: pick(1) };
 }
 
-// 한글 검색: 한글과 로마자 이름을 같은 자음 뼈대로 바꿔 견준다(강대우 ↔ Daewoo Kang). 모음과 표기 차이(k/g, r/l)는 버린다.
+// 한글 검색: 한글과 로마자 이름을 같은 열쇠로 바꿔 견준다. 열쇠는 둘이다.
+// skeleton = 자음만(슬릭 ↔ Sleek, 권 ↔ Kweon), sound = 모음까지(대우 ↔ Daewoo). 표기가 갈리는 k/g, r/l, t/d는 뭉갠다.
 const INI = ["g", "g", "n", "d", "d", "l", "m", "b", "b", "s", "s", "", "j", "j", "j", "g", "d", "b", "h"];
+const MID = ["a", "e", "ya", "ye", "o", "e", "yo", "ye", "o", "wa", "we", "we", "yo", "u", "wo", "we", "wi", "yu", "u", "i", "i"];
 const FIN = ["", "g", "g", "g", "n", "n", "n", "d", "l", "l", "l", "l", "l", "l", "l", "l", "m", "b", "b", "d", "d", "ng", "d", "d", "g", "d", "b", ""];
-export const skeleton = s => s.toLowerCase()
-  .replace(/[가-힣]/g, c => { const n = c.charCodeAt(0) - 0xac00; return INI[Math.floor(n / 588)] + FIN[n % 28]; })
-  .normalize("NFD").replace(/ch/g, "j").replace(/[sptk]h/g, m => m[0])
-  .replace(/[kcq]/g, "g").replace(/t/g, "d").replace(/[pfv]/g, "b").replace(/r/g, "l").replace(/z/g, "j").replace(/x/g, "gs")
-  .replace(/[^bdghjlmns]/g, "").replace(/(.)\1+/g, "$1"); // 겹친 자음은 하나로(슬릭 ↔ Sleek)
-const subseq = (k, n) => { let i = 0; for (const c of n) if (c === k[i]) i++; return i === k.length; };
-
+const hangul = (s, mid) => s.replace(/[가-힣]/g, c => { const n = c.charCodeAt(0) - 0xac00; return INI[Math.floor(n / 588)] + (mid ? MID[Math.floor(n / 28) % 21] : "") + FIN[n % 28]; });
+// 로마자 규칙은 로마자 토막에만 건다. 한글에서 나온 "eu"(대우 → d-e-u)를 ㅡ로 다시 읽으면 안 된다.
+const latin = (s, f) => s.toLowerCase().replace(/[^가-힣]+/g, t => f(t.normalize("NFD").replace(/ch/g, "j").replace(/[sptk]h/g, m => m[0])
+  .replace(/[kcq]/g, "g").replace(/t/g, "d").replace(/[pfv]/g, "b").replace(/r/g, "l").replace(/z/g, "j").replace(/x/g, "gs")));
+export const skeleton = s => hangul(latin(s, t => t), false).replace(/[^bdghjlmns]/g, "").replace(/(.)\1+/g, "$1");
+// uo: ㅓ를 u로 적는 이름(Jung, Hyun)을 위해 u를 o로 읽은 열쇠도 만든다.
+export const sound = (s, uo) => hangul(latin(s, t => { const k = t.replace(/eo|ou/g, "o").replace(/eu|w?oo|wu/g, "u").replace(/ae/g, "e").replace(/ee/g, "i"); return uo ? k.replace(/u/g, "o") : k; }), true)
+  .replace(/[^abdeghijlmnosuwy]/g, "").replace(/(.)\1+/g, "$1");
+const subseq = (a, b) => { let i = 0; for (const c of b) if (c === a[i]) i++; return i === a.length; };
 export function matches(query, row) {
   const plain = s => s.toLowerCase().replace(/\s+/g, ""), q = plain(query);
   if (!q || plain(`${row.name} ${row.country} #${row.bib}`).includes(q)) return true;
   if (!/[가-힣]/.test(q)) return false;
   if (["한국", "대한민국"].includes(q) && row.country.startsWith("Korea")) return true;
-  const k = skeleton(q), parts = row.name.split(/\s+/).map(skeleton);
-  const joined = [parts.join(""), [...parts].reverse().join("")];
-  // shortcut: 뼈대가 3자 이상이면 글자 하나가 끼어도 맞춘다(마빈 ↔ marvin). 엉뚱한 이름이 섞이면 댄서 한글 이름을 데이터에 넣는다.
+  const words = row.name.split(/\s+/), both = f => [words.map(f).join(""), [...words].reverse().map(f).join("")]; // 이름 성, 성 이름 둘 다
+  const v = sound(q);
+  if (v.length > 1 && [...both(w => sound(w)), ...both(w => sound(w, true))].some(n => n.includes(v))) return true;
+  const k = skeleton(q), parts = words.map(skeleton), joined = both(skeleton);
   const loose = n => k.length > 2 && n[0] === k[0] && n.length - k.length <= 1 && subseq(k, n);
-  return k.length > 1 && (joined.some(n => n.includes(k)) || [...parts, ...joined].some(loose));
+  if (k.length === 2) return parts.includes(k); // 자음 두 개(그레이 → gl)는 이름 한 토막과 통째로 같을 때만
+  return k.length > 2 && (joined.some(n => n.includes(k)) || [...parts, ...joined].some(loose));
 }
