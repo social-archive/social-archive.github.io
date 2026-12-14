@@ -12,6 +12,7 @@ on:
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
+  actions: read # deploy-pages가 이 실행의 묶음 목록을 읽는다
   pages: write
   id-token: write
 
