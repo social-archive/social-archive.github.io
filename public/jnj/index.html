@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ececec">
+<meta name="theme-color" content="#f6f3ee">
 <meta name="description" content="Jack & Jill placement reports: why each dancer placed where they did, judge by judge.">
 <title>Jack &amp; Jill 순위 리포트</title>
 <style>
-:root{color-scheme:light;--page:#ececec;--ink:#1d1d1f;--soft:#626268;--line:#3a3a3c;--divider:#b4b4b9;--selected:#0a2fd8;--hover:#e3e3e5;--blue:#0a5fd1;--in:#e3e9ff;--out:#f2f2f2;--good:#1a7f37;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:var(--ink);background:var(--page);font-size:15px;line-height:1.6}
+:root{color-scheme:light;--page:#f6f3ee;--ink:#211c33;--soft:#6b6478;--line:#211c33;--edge:#ddd5c8;--divider:#e6e0d6;--selected:#5b3df5;--hover:#efe9df;--blue:#4a2fe0;--in:#e9e4ff;--out:#f1ede6;--good:#12805c;--me:#ff5a4d;--gray:#8b8496;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:var(--ink);background:var(--page);font-size:15px;line-height:1.6}
 *{box-sizing:border-box}body{margin:0;word-break:keep-all}
 main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
 h1,h2,h3,p{margin:0}h1{font-size:21px}h2{font-size:18px}h3{font-size:15px}
@@ -15,12 +15,12 @@ a{color:var(--blue);text-underline-offset:3px}:focus-visible{outline:2px solid v
 button,input{font:inherit;color:inherit}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 header p{color:var(--soft);font-size:13px}header .sp{flex:1;min-width:200px}
-.btn{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn{border:1px solid var(--edge);background:#fff;border-radius:10px;font-weight:600;padding:8px 12px;min-height:44px;cursor:pointer;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .btn:hover{background:var(--hover)}.btn[aria-pressed=true]{background:var(--selected);color:#fff;border-color:var(--selected)}
-.panel{background:#fff;border:2px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:12px}
+.panel{background:#fff;border:1px solid var(--edge);border-radius:16px;box-shadow:0 1px 2px rgba(33,28,51,.05),0 8px 24px rgba(33,28,51,.05);padding:18px 20px;margin-bottom:12px}
 .panel>*+*{margin-top:12px}
 .soft{color:var(--soft);font-size:13px}
-input[type=search]{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;background:#fff}
+input[type=search]{width:100%;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;min-height:44px;background:#fff}
 .tabs{display:flex;gap:8px;margin:12px 0}
 ol.list{list-style:none;margin:0;padding:0}
 ol.list a{display:flex;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--divider);text-decoration:none;color:inherit}
@@ -37,7 +37,7 @@ ol.list a:hover{background:var(--hover)}
 .place b{font-size:56px;letter-spacing:-1px}.place span{color:var(--soft);font-size:18px}
 .steps{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
 .step{border:1.5px solid var(--divider);border-radius:10px;padding:8px 12px;min-width:84px;text-decoration:none;color:inherit}
-.step.last{border-color:var(--line);border-width:2px}
+.step.last{border-color:var(--selected);border-width:2px;background:var(--in)}
 .step small{display:block;color:var(--soft);font-size:12px}
 .step b{font-size:20px;font-variant-numeric:tabular-nums}.step span{color:var(--soft);font-size:13px}
 .rh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -47,66 +47,89 @@ svg.strip text{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Got
 svg.strip .me{fill:var(--ink);font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--soft)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--selected)}
-.legend i.o{background:#fff;border:2px solid #8e8e93}.legend i.band{border-radius:2px;background:var(--in);width:16px}
+.legend i.o{background:#fff;border:2px solid var(--gray)}.legend i.band{border-radius:2px;background:var(--in);width:16px}
 .legend i.cut{border-radius:0;background:none;border-left:2px dashed var(--line);width:0;height:12px}
 .judges{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 20px;margin:0;padding:0;list-style:none}
-.judges li{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #e4e4e7;font-size:13px}
+.judges li{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--divider);font-size:13px}
 .judges i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--selected)}
-.judges i.o{background:#fff;border:2px solid #8e8e93}
+.judges i.o{background:#fff;border:2px solid var(--gray)}
 .judges b{margin-left:auto;font-variant-numeric:tabular-nums}
 ul.facts{margin:0;padding-left:18px}ul.facts li+li{margin-top:6px}
-.how table{border-collapse:collapse;width:100%;max-width:460px;font-variant-numeric:tabular-nums}
-.how th,.how td{padding:7px 10px;border-top:1px solid #e4e4e7;text-align:center}.how th:first-child,.how td:first-child{text-align:left}
-.how th{font-size:12px;color:var(--soft);font-weight:600;border-top:0}
-.how .r1{display:inline-block;min-width:2.2em;border-radius:999px;background:var(--selected);color:#fff;font-weight:700;padding:1px 8px}
-.how .rx{display:inline-block;min-width:2.2em;border-radius:999px;border:2px solid #8e8e93;padding:0 7px}
 .how ol{margin:0;padding-left:20px}.how li+li{margin-top:4px}
+@keyframes pop{from{opacity:0;transform:translateY(-16px) scale(.3)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+svg.strip circle,svg.strip .bd,svg.strip .mk{transform-box:fill-box;transform-origin:center}
+svg.strip .bd{transform-origin:left center}
+svg.strip.wait circle,svg.strip.wait .mk{opacity:0}svg.strip.wait .bd{transform:scaleX(0)}
+svg.strip.go circle{animation:pop .45s cubic-bezier(.2,1.4,.4,1) backwards}
+svg.strip.go .bd{animation:grow .5s ease-out backwards}
+svg.strip.go .mk{animation:rise .4s ease-out backwards}
+.stage{display:grid;gap:14px}
+.grid{display:grid;grid-template-columns:3.2em repeat(3,1fr) 5.4em;gap:8px;align-items:center;text-align:center;max-width:460px}
+.grid .hd{font-size:12px;color:var(--soft);font-weight:600}
+.grid .nm{font-weight:700;text-align:left;font-size:17px}
+.cell{position:relative;height:44px;border-radius:12px;background:var(--out);display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:background .4s,box-shadow .4s,opacity .4s}
+.cell>*{grid-area:1/1;transition:opacity .45s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.cell .rk{opacity:0;transform:scale(.4);font-weight:700}
+.stage[data-ranked] .cell .sc{opacity:0;transform:translateY(-10px) scale(.7)}
+.stage[data-ranked] .cell .rk{opacity:1;transform:none}
+.cell.hit{background:var(--selected);color:#fff;box-shadow:0 0 0 4px var(--in)}
+.cell.dim{opacity:.35}
+.res{height:44px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.res>*{grid-area:1/1;transition:opacity .4s,transform .4s}
+.res .won{opacity:0;transform:translateX(-8px);font-weight:700;color:#fff;background:var(--me);border-radius:999px;padding:2px 10px;white-space:nowrap;font-size:13px}
+.res.done .won{opacity:1;transform:none}.res.done .sm,.stage[data-ranked] .res .sm{opacity:0}
+.res .sm.max{font-weight:700}
+.cap{min-height:4.8em;font-size:16px;font-weight:600}
+.ctl{display:flex;gap:8px;align-items:center}.ctl .btn{min-width:44px;justify-content:center}
+.ctl .pips{display:flex;gap:6px;margin:0 6px}.ctl .pips i{width:8px;height:8px;border-radius:50%;background:var(--edge);transition:background .3s,transform .3s}
+.ctl .pips i.on{background:var(--selected);transform:scale(1.3)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 footer{color:var(--soft);font-size:13px;margin-top:24px}footer p+p{margin-top:6px}
 </style>
 </head>
 <body>
 <main id="app"><p class="soft">Loading…</p></main>
 <script type="module">
-import { analyze, journey, standings, leanings, rolesOf, matches } from "./rp.js?v=3"; // rp.js를 고치면 숫자를 올린다. 브라우저에 남은 옛 rp.js와 새 화면이 섞이면 빈 화면이 된다.
+import { analyze, journey, standings, leanings, rolesOf, matches } from "./rp.js?v=4"; // rp.js를 고치면 숫자를 올린다. 브라우저에 남은 옛 rp.js와 새 화면이 섞이면 빈 화면이 된다.
 
 const T = {
   ko: {
-    title: "Jack & Jill 순위 리포트", sub: "왜 이 순위가 됐는지, 심사위원 한 명 한 명의 순위로 풉니다.",
+    title: "Jack & Jill 순위 리포트", sub: "왜 이 등수가 됐는지, 심사위원 한 명 한 명이 매긴 등수로 풀어 드립니다.",
     search: "이름(한글도 됨), 나라, 번호로 찾기", leader: "리더", follower: "팔로워", back: "← 전체 목록", bib: "번호",
     Preliminaries: "예선", Quarterfinals: "8강", Semifinals: "준결승", Finals: "결승", Final: "결승",
     reached: (r, n) => `${r} ${n}위`, of: n => `${n}명 중`, adv: "통과", out: "탈락", pathH: "라운드별 등수",
     headline: (name, r, rank, n) => `${name} 님은 ${r}에서 ${n}명 중 ${rank}위였습니다.`,
-    how: "이 대회는 점수를 더하지 않습니다. 심사위원마다 순위를 매기고, 심사위원 과반이 몇 등 안에 넣었는지로 등수를 정합니다.",
-    window: (maj, m, N, k) => `심사위원 ${m}명의 과반은 ${maj}명입니다. ${N}등 안에서 처음 과반이 찼고, 그 안에 넣은 심사위원은 ${k}명이었습니다.`,
+    how: "이 대회는 점수를 더하지 않습니다. 심사위원의 절반이 넘는 수(과반)가 '몇 등 안'이라고 본 자리로 등수를 정합니다.",
+    window: (maj, m, N, k) => `심사위원 ${m}명 중 ${k}명이 ${N}등 안으로 봤습니다. 절반이 넘는 심사위원(${maj}명 이상)이 뜻을 모은 가장 높은 자리가 ${N}등입니다.`,
     chips: N => `심사위원별 순위입니다. 파란 칸은 ${N}등 안에 넣은 심사위원입니다.`,
-    cutPass: (cut, c, maj) => `통과선은 ${cut}위였습니다. ${cut}등 안에 넣은 심사위원은 ${c}명으로, 과반 ${maj}명을 채웠습니다.`,
-    cutFail: (cut, c, maj) => `통과선은 ${cut}위였습니다. ${cut}등 안에 넣은 심사위원은 ${c}명이었고, 과반은 ${maj}명입니다.`,
-    cutOdd: (cut, c) => `통과선은 ${cut}위였습니다. ${cut}등 안에 넣은 심사위원은 ${c}명이었습니다.`,
+    cutPass: (cut, c, maj) => `${cut}등까지 다음 라운드에 올라갔습니다. ${cut}등 안으로 본 심사위원이 ${c}명으로, 절반을 넘었습니다.`,
+    cutFail: (cut, c, maj) => `${cut}등까지 다음 라운드에 올라갔습니다. ${cut}등 안으로 본 심사위원은 ${c}명이었습니다. 절반을 넘으려면 ${maj}명이 필요합니다.`,
+    cutOdd: (cut, c) => `${cut}등까지 다음 라운드에 올라갔습니다. ${cut}등 안으로 본 심사위원은 ${c}명이었습니다.`,
     ahead: (name, rank) => `바로 앞 ${rank}위 ${name}: `, behind: (name, rank) => `바로 뒤 ${rank}위 ${name}: `,
-    w_window: (a, b) => `더 좁은 범위에서 과반이 찼습니다(${a}등 안 대 ${b}등 안).`,
-    w_majority: (N, a, b) => `같은 ${N}등 안에서 과반이 더 컸습니다(${a}명 대 ${b}명).`,
-    w_sum: (a, b) => `범위와 과반이 같아 순위 합이 작은 쪽이 앞섰습니다(${a} 대 ${b}).`,
-    w_other: "범위, 과반, 순위 합이 모두 같아 그다음 기준(수석 심사위원 또는 범위 넓히기)으로 갈렸습니다.",
+    w_window: (a, b) => `더 높은 자리에서 절반 넘는 심사위원이 모였습니다(${a}등 안 대 ${b}등 안).`,
+    w_majority: (N, a, b) => `같은 ${N}등 안인데, 그렇게 본 심사위원이 더 많았습니다(${a}명 대 ${b}명).`,
+    w_sum: (a, b) => `여기까지 같아서, 심사위원들이 준 등수를 모두 더한 값이 작은 쪽이 앞섰습니다(${a} 대 ${b}).`,
+    w_other: "여기까지 모두 같아서 그다음 규칙(수석 심사위원의 판단 등)으로 갈렸습니다.",
     best: (j, a) => `가장 높게 본 심사위원: ${j} (${a}등)`, worst: (j, a) => `가장 낮게 본 심사위원: ${j} (${a}등)`,
     firsts: c => `1등으로 꼽은 심사위원: ${c}명`,
-    sumSame: r => `순위 합으로만 줄을 세워도 ${r}위로 같습니다.`,
-    sumDiff: (s, r) => `순위 합으로만 줄을 세웠다면 ${s}위였습니다. 과반 방식에서는 ${r}위입니다.`,
-    coi: "* 이해관계가 있어 직접 매기지 않고 다른 심사위원 평균으로 채운 칸",
-    peers: "결승에서는 상대 역할 결승 진출자 6명도 순위를 매깁니다.",
-    leanH: "라운드마다 같은 방향이었던 심사위원", leanHi: "매번 최종 등수보다 높게 봄", leanLo: "매번 최종 등수보다 낮게 봄",
-    leanNone: "두 라운드 이상에서 매번 같은 방향으로 본 심사위원은 없습니다.",
-    inWin: N => `${N}등 안에 넣음`, outWin: "그 밖", band: N => `과반이 찬 범위(1~${N}등)`, cutL: c => `통과선 ${c}위`, meL: r => `최종 ${r}위`,
-    judgesH: "심사위원별 순위", more: "앞뒤 댄서와 갈린 이유", made: "만든 사람",
+    sumSame: r => `심사위원들이 준 등수를 단순히 더해 줄을 세워도 ${r}위로 같습니다.`,
+    sumDiff: (s, r) => `심사위원들이 준 등수를 단순히 더해 줄을 세웠다면 ${s}위였습니다. 이 대회 방식으로는 ${r}위입니다.`,
+    coi: "* 댄서와 가까운 사이라 직접 매기지 않고, 다른 심사위원들의 평균으로 채운 칸",
+    peers: "결승에서는 상대 역할 결승 진출자 6명도 등수를 매깁니다.",
+    leanH: "여러 라운드에서 한결같았던 심사위원", leanHi: "매번 최종 등수보다 높게 봄", leanLo: "매번 최종 등수보다 낮게 봄",
+    leanNone: "두 라운드 이상 심사한 사람 중에 매번 같은 쪽으로 본 심사위원은 없습니다.",
+    inWin: N => `${N}등 안으로 본 심사위원`, outWin: "그보다 낮게 본 심사위원", band: N => `절반 넘게 뜻이 모인 자리(1~${N}등)`, cutL: c => `통과선 ${c}위`, meL: r => `최종 ${r}위`,
+    judgesH: "심사위원이 매긴 등수", more: "앞뒤 댄서와 갈린 이유", made: "만든 사람",
     howBtn: "채점 방식 3분 설명", howT: "등수는 이렇게 정해집니다", howEx: "아래는 설명용으로 지어낸 예입니다. 댄서 세 명, 심사위원 세 명입니다.",
-    h1: "1. 심사위원이 점수를 줍니다", h1p: "심사위원마다 댄서에게 0~10점을 줍니다. 여기까지는 익숙한 방식입니다.",
-    h2: "2. 점수를 심사위원별 순위로 바꿉니다", h2p: "점수 자체는 버리고, 그 심사위원 안에서 몇 등인지만 남깁니다. 후하게 주는 심사위원과 짜게 주는 심사위원의 차이가 사라집니다.",
-    h3: "3. 과반이 몇 등 안에 넣었는지 봅니다", h3p: "1등 자리부터 채웁니다. 심사위원 과반(3명 중 2명)이 1등에 놓은 댄서가 1등입니다. 없으면 '2등 안', '3등 안'으로 범위를 넓히고, 먼저 과반을 채운 댄서가 그 자리를 가져갑니다.",
-    h3r: "가 댄서는 2명이 1등에 놓았습니다. 과반이므로 1등입니다. 점수 합은 나 댄서가 더 높지만 순서는 바뀌지 않습니다.",
-    h4: "4. 같으면 이 순서로 가립니다", h4l: ["더 좁은 범위에서 과반을 채운 쪽", "같은 범위라면 과반이 더 큰 쪽", "그것도 같으면 순위 합이 작은 쪽", "그래도 같으면 수석 심사위원, 범위 넓히기, 공동 순위"],
-    h5: "리포트 그림 읽는 법", h5p: "가로줄은 1등부터 꼴등까지입니다. 점 하나가 심사위원 한 명이 매긴 순위입니다. 파란 띠는 과반이 찬 범위이고, 그 안의 파란 점이 과반을 만든 심사위원입니다. 점선은 다음 라운드 통과선, 세모는 최종 등수입니다.",
+    caps: ["심사위원 세 명이 점수를 줍니다. 점수를 더하면 '나'가 가장 높습니다.", "점수는 버리고, 심사위원마다 몇 등으로 봤는지만 남깁니다. 점수를 후하게 주는 심사위원과 짜게 주는 심사위원의 차이가 사라집니다.", "1등 자리: 심사위원 3명 중 2명이 '가'를 1등으로 봤습니다. 절반을 넘으므로 '가'가 1등입니다. 점수 합이 높던 '나'가 아닙니다.", "2등 자리: 1등으로 본 심사위원만으로는 절반을 넘는 댄서가 없습니다. 그래서 '2등 안'으로 넓혀 봅니다. '나'는 3명 모두 2등 안으로 봤습니다. '나'가 2등입니다."],
+    prev: "이전", next: "다음", replay: "처음부터", won: (r, k) => `${r}등 · ${k}/3`,
+    h4: "같으면 이 순서로 가립니다", h4l: ["더 높은 자리에서 절반 넘게 모인 쪽", "같은 자리라면 그렇게 본 심사위원이 더 많은 쪽", "그것도 같으면 심사위원들이 준 등수를 모두 더한 값이 작은 쪽", "그래도 같으면 수석 심사위원의 판단, 한 칸 더 넓혀 보기, 공동 순위"],
+    h5: "리포트의 그림 읽는 법", h5p: "가로줄은 1등부터 꼴등까지입니다. 점 하나가 심사위원 한 명이 매긴 등수입니다. 연보라 띠는 절반 넘는 심사위원이 뜻을 모은 자리이고, 그 안의 채워진 점이 그 심사위원들입니다. 점선은 다음 라운드 통과선, 세모는 최종 등수입니다.",
     exL: (r, n) => `실제 예: ${r} ${n}위 댄서의 그림`,
     dancer: "댄서", sumL: "합", judgeL: "심사", rankOf: "등",
-    foot1: "공식 사이트가 공개한 결과를 다시 정리한 비공식 페이지입니다. 등수와 심사위원별 순위는 공개된 그대로이고, 설명 문장은 그 숫자에서 계산했습니다.",
+    foot1: "공식 사이트에 공개된 결과를 다시 정리한 비공식 페이지입니다. 등수와 심사위원별 등수는 공개된 그대로이고, 설명 문장은 그 숫자로 계산했습니다.",
     foot2: "원본", fetched: "받은 날", notfound: "댄서를 찾지 못했습니다.",
   },
   en: {
@@ -137,11 +160,9 @@ const T = {
     inWin: N => `In their top ${N}`, outWin: "Outside", band: N => `Majority window (1 to ${N})`, cutL: c => `Cut: ${c}`, meL: r => `Placed ${r}`,
     judgesH: "Each judge's ranking", more: "Against the dancers next to you", made: "Made by",
     howBtn: "How scoring works (3 min)", howT: "How a place is decided", howEx: "A made-up example to explain the method: three dancers, three judges.",
-    h1: "1. Judges give scores", h1p: "Each judge gives every dancer a score from 0 to 10. So far, the familiar way.",
-    h2: "2. Scores become each judge's ranking", h2p: "The score itself is dropped; only the dancer's position inside that judge's list is kept. A generous judge and a strict judge now weigh the same.",
-    h3: "3. Count the majority inside a top-N", h3p: "Places are filled from first. The dancer a majority of judges (2 of 3) ranked first is first. If nobody has that, the window widens to top 2, top 3, and whoever reaches a majority first takes the place.",
-    h3r: "Two judges put dancer A first. That is a majority, so A is first. Dancer B has the higher total score, but that does not change the order.",
-    h4: "4. Ties are broken in this order", h4l: ["Majority reached in the smaller window", "Same window: the bigger majority", "Still equal: the lower sum of rankings", "Still equal: head judge, a wider window, or a shared place"],
+    caps: ["Three judges give scores. Dancer B has the highest total.", "The scores are dropped. Only where each judge ranked the dancer is kept, so a generous judge and a strict judge weigh the same.", "First place: two judges ranked A first. That is a majority of three, so A is first, not B with the higher total.", "Second place: nobody has a majority of firsts, so the window widens to top 2. All three judges have B in their top 2. B is second."],
+    prev: "Back", next: "Next", replay: "Replay", won: (r, k) => `#${r} · ${k}/3`,
+    h4: "Ties are broken in this order", h4l: ["Majority reached in the smaller window", "Same window: the bigger majority", "Still equal: the lower sum of rankings", "Still equal: head judge, a wider window, or a shared place"],
     h5: "How to read the chart in a report", h5p: "The line runs from first place to last. Each dot is one judge's ranking. The blue band is the window where the majority was reached, and the filled dots inside it are the judges who made that majority. The dashed line is the cut for the next round; the triangle is the final place.",
     exL: (r, n) => `A real example: the dancer placed ${n} in the ${r}`,
     dancer: "Dancer", sumL: "Total", judgeL: "Judge", rankOf: "",
@@ -156,7 +177,9 @@ const app = document.getElementById("app");
 const ev = await (await fetch("./data/korea2026.json?v=3")).json();
 const jname = (round, j) => ev.judges[j] || round.peers?.[j] || j;
 
+let timer;
 function shell(body) {
+  clearInterval(timer);
   document.documentElement.lang = lang; document.title = t().title;
   app.innerHTML = `<header><div class="sp"><h1>${t().title}</h1><p>${esc(ev.name)} · ${esc(ev.place)} · ${esc(ev.date)}</p></div>
     <button class="btn" id="lang" type="button">${lang === "ko" ? "English" : "한국어"}</button></header>${body}
@@ -193,11 +216,11 @@ function strip(round, row, a) {
   const cutX = round.cut ? px(round.cut + 0.5) : null, meX = px(row.rank);
   const anchor = v => v < 60 ? "start" : v > W - 60 ? "end" : "middle";
   return `<svg class="strip" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(x.window(a.maj, row.m, row.topN, row.k))}">
-    <rect x="${px(1) - 8}" y="${top - 12}" width="${px(row.topN) - px(1) + 16}" height="${base - top + 20}" rx="6" fill="var(--in)"/>
+    <rect class="bd" x="${px(1) - 8}" y="${top - 12}" width="${px(row.topN) - px(1) + 16}" height="${base - top + 20}" rx="6" fill="var(--in)"/>
     <line x1="${L}" x2="${W - R}" y1="${base + 8}" y2="${base + 8}" stroke="var(--divider)"/>
     ${cutX === null ? "" : `<line x1="${cutX}" x2="${cutX}" y1="${top - 12}" y2="${base + 8}" stroke="var(--line)" stroke-dasharray="4 3"/><text x="${cutX}" y="9" text-anchor="${anchor(cutX)}">${x.cutL(round.cut)}</text>`}
-    ${dots.map(d => `<circle cx="${d.cx}" cy="${base - d.lvl * step}" r="5.5" ${d.mark <= row.topN ? 'fill="var(--selected)" stroke="#fff"' : 'fill="#fff" stroke="#8e8e93"'} stroke-width="2"><title>${esc(jname(round, d.judge))} #${d.mark}</title></circle>`).join("")}
-    <path d="M${meX} ${base + 10}l6 9h-12z" fill="var(--ink)"/><text class="me" x="${meX}" y="${base + 32}" text-anchor="${anchor(meX)}">${x.meL(row.rank)}</text>
+    ${dots.map((d, i) => `<circle style="animation-delay:${200 + i * 90}ms" cx="${d.cx}" cy="${base - d.lvl * step}" r="5.5" ${d.mark <= row.topN ? 'fill="var(--selected)" stroke="#fff"' : 'fill="#fff" stroke="var(--gray)"'} stroke-width="2"><title>${esc(jname(round, d.judge))} #${d.mark}</title></circle>`).join("")}
+    <g class="mk" style="animation-delay:${400 + dots.length * 90}ms"><path d="M${meX} ${base + 10}l6 9h-12z" fill="var(--me)"/><text class="me" x="${meX}" y="${base + 32}" text-anchor="${anchor(meX)}">${x.meL(row.rank)}</text></g>
     ${meX > 70 ? `<text x="${L}" y="${base + 32}">1</text>` : ""}${meX < W - 70 ? `<text x="${W - R}" y="${base + 32}" text-anchor="end">${n}</text>` : ""}</svg>
     <div class="legend"><span><i class="band"></i>${x.band(row.topN)}</span><span><i></i>${x.inWin(row.topN)}</span><span><i class="o"></i>${x.outWin}</span>${round.cut ? `<span><i class="cut"></i>${x.cutL(round.cut)}</span>` : ""}</div>`;
 }
@@ -234,27 +257,53 @@ function report(role, bib) {
     ${steps.map(roundCard).join("")}
     ${steps.length > 1 ? `<section class="panel"><h2>${x.leanH}</h2>${lean.higher.length || lean.lower.length ? `<ul class="facts">
       ${lean.higher.length ? `<li>${x.leanHi}: ${names(lean.higher, last.round)}</li>` : ""}${lean.lower.length ? `<li>${x.leanLo}: ${names(lean.lower, last.round)}</li>` : ""}</ul>` : `<p>${x.leanNone}</p>`}</section>` : ""}`);
-  scrollTo(0, 0);
+  animate(); scrollTo(0, 0);
 }
 
 // 채점 방식 설명: 지어낸 댄서 3명·심사위원 3명. 합은 '나'가 높지만 과반 방식에서는 '가'가 1등이 되는 예.
 function howPage() {
   const x = t(), names = lang === "ko" ? ["가", "나", "다"] : ["A", "B", "C"], scores = [[9.0, 9.1, 5.0], [8.9, 9.0, 9.5], [7.0, 7.5, 7.0]];
   const ranks = scores.map((row, d) => row.map((v, j) => 1 + scores.filter(o => o[j] > v).length));
-  const head = `<tr><th>${x.dancer}</th>${[1, 2, 3].map(j => `<th>${x.judgeL} ${j}</th>`).join("")}`;
   const sum = row => row.reduce((p, q) => p + q, 0).toFixed(1);
   const r0 = ev.rounds[0], ex = r0.rows[Math.min(5, r0.rows.length - 1)];
   shell(`<p style="margin-bottom:12px"><a class="btn" href="#/">${x.back}</a></p><div class="how">
     <section class="panel"><h2>${x.howT}</h2><p class="soft">${x.howEx}</p></section>
-    <section class="panel"><h3>${x.h1}</h3><p>${x.h1p}</p><table>${head}<th>${x.sumL}</th></tr>
-      ${scores.map((row, d) => `<tr><td>${names[d]}</td>${row.map(v => `<td>${v.toFixed(1)}</td>`).join("")}<td>${sum(row)}</td></tr>`).join("")}</table></section>
-    <section class="panel"><h3>${x.h2}</h3><p>${x.h2p}</p><table>${head}</tr>
-      ${ranks.map((row, d) => `<tr><td>${names[d]}</td>${row.map(r => `<td><span class="${r === 1 ? "r1" : "rx"}">${r}${x.rankOf}</span></td>`).join("")}</tr>`).join("")}</table></section>
-    <section class="panel"><h3>${x.h3}</h3><p>${x.h3p}</p><p class="lead">${x.h3r}</p></section>
+    <section class="panel"><div class="stage" id="stage"><div class="grid"><span></span>${[1, 2, 3].map(j => `<span class="hd">${x.judgeL} ${j}</span>`).join("")}<span class="hd">${x.sumL}</span>
+      ${scores.map((row, d) => `<span class="nm">${names[d]}</span>${row.map((v, j) => `<span class="cell" data-d="${d}" data-r="${ranks[d][j]}"><span class="sc">${v.toFixed(1)}</span><span class="rk">${ranks[d][j]}${x.rankOf}</span></span>`).join("")}<span class="res" data-d="${d}"><span class="sm${d === 1 ? " max" : ""}">${sum(row)}</span><span class="won"></span></span>`).join("")}</div>
+      <p class="cap" id="cap" aria-live="polite"></p>
+      <div class="ctl"><button class="btn" id="prev" type="button">${x.prev}</button><span class="pips">${x.caps.map(() => "<i></i>").join("")}</span><button class="btn" id="next" type="button">${x.next}</button></div></div></section>
     <section class="panel"><h3>${x.h4}</h3><ol>${x.h4l.map(l => `<li>${l}</li>`).join("")}</ol></section>
     <section class="panel"><h3>${x.h5}</h3><p>${x.h5p}</p>
       <p class="soft">${x.exL(x[r0.name], ex.rank)}</p>${strip(r0, ex, analyze(r0, ex))}</section></div>`);
-  scrollTo(0, 0);
+  // 장면 1 점수 → 2 순위 → 3 1등 자리(가: 1등 표 2명) → 4 2등 자리(나: 2등 안 3명)
+  const stage = document.getElementById("stage"), last = x.caps.length - 1; let step = -1;
+  const show = n => {
+    step = Math.max(0, Math.min(last, n));
+    stage.toggleAttribute("data-ranked", step > 0);
+    for (const c of stage.querySelectorAll(".cell")) {
+      const d = +c.dataset.d, r = +c.dataset.r, hit = (step === 2 && d === 0 && r === 1) || (step === 3 && d === 1 && r <= 2);
+      c.className = "cell" + (hit ? " hit" : step > 1 ? " dim" : "");
+    }
+    for (const r of stage.querySelectorAll(".res")) {
+      const d = +r.dataset.d, done = (d === 0 && step > 1) || (d === 1 && step > 2);
+      r.classList.toggle("done", done); if (done) r.querySelector(".won").textContent = d === 0 ? x.won(1, 2) : x.won(2, 3);
+    }
+    document.getElementById("cap").textContent = x.caps[step];
+    stage.querySelectorAll(".pips i").forEach((p, i) => p.classList.toggle("on", i === step));
+    document.getElementById("next").textContent = step === last ? x.replay : x.next;
+  };
+  const stop = () => clearInterval(timer);
+  document.getElementById("prev").onclick = () => { stop(); show(step - 1); };
+  document.getElementById("next").onclick = () => { stop(); show(step === last ? 0 : step + 1); };
+  show(0); timer = setInterval(() => step === last ? stop() : show(step + 1), 3600); // 처음 한 번은 저절로 넘어간다
+  animate(); scrollTo(0, 0);
+}
+
+// 화면에 들어온 점 그림만 움직인다. 관찰자를 못 쓰면 그냥 그려 둔다.
+function animate() {
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.replace("wait", "go"); io.unobserve(e.target); } }), { threshold: .4 });
+  document.querySelectorAll("svg.strip").forEach(el => { el.classList.add("wait"); io.observe(el); });
 }
 
 function route() {

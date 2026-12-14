@@ -53,6 +53,8 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # 올린 묶음이 목록에 바로 안 잡혀 배포가 가끔 실패한다(No artifacts named github-pages). 잠깐 기다린다.
+      - run: sleep 15
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
