@@ -86,13 +86,15 @@ svg.strip.go .mk{animation:rise .4s ease-out backwards}
 .ctl .pips{display:flex;gap:6px;margin:0 6px}.ctl .pips i{width:8px;height:8px;border-radius:50%;background:var(--edge);transition:background .3s,transform .3s}
 .ctl .pips i.on{background:var(--selected);transform:scale(1.3)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--in);border-radius:12px;padding:12px 14px}.tip p{flex:1;min-width:220px}
+details summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:32px}details ul{margin-top:8px!important}
 footer{color:var(--soft);font-size:13px;margin-top:24px}footer p+p{margin-top:6px}
 </style>
 </head>
 <body>
 <main id="app"><p class="soft">Loading…</p></main>
 <script type="module">
-import { analyze, journey, standings, leanings, rolesOf, matches } from "./rp.js?v=4"; // rp.js를 고치면 숫자를 올린다. 브라우저에 남은 옛 rp.js와 새 화면이 섞이면 빈 화면이 된다.
+import { analyze, journey, standings, leanings, rolesOf, matches } from "./rp.js?v=6"; // rp.js를 고치면 숫자를 올린다. 브라우저에 남은 옛 rp.js와 새 화면이 섞이면 빈 화면이 된다.
 
 const T = {
   ko: {
@@ -101,14 +103,14 @@ const T = {
     Preliminaries: "예선", Quarterfinals: "8강", Semifinals: "준결승", Finals: "결승", Final: "결승",
     reached: (r, n) => `${r} ${n}위`, of: n => `${n}명 중`, adv: "통과", out: "탈락", pathH: "라운드별 등수",
     headline: (name, r, rank, n) => `${name} 님은 ${r}에서 ${n}명 중 ${rank}위였습니다.`,
-    how: "이 대회는 점수를 더하지 않습니다. 심사위원의 절반이 넘는 수(과반)가 '몇 등 안'이라고 본 자리로 등수를 정합니다.",
-    window: (maj, m, N, k) => `심사위원 ${m}명 중 ${k}명이 ${N}등 안으로 봤습니다. 절반이 넘는 심사위원(${maj}명 이상)이 뜻을 모은 가장 높은 자리가 ${N}등입니다.`,
+    how: "이 대회는 점수를 더하지 않습니다. 심사위원 절반 넘게가 '몇 등 안'으로 봤는지로 등수를 정합니다.",
+    window: (maj, m, N, k) => `심사위원 ${m}명 중 ${k}명이 ${N}등 안으로 봤습니다. 절반이 넘는 심사위원이 동의한 가장 높은 등수가 ${N}등입니다.`,
     chips: N => `심사위원별 순위입니다. 파란 칸은 ${N}등 안에 넣은 심사위원입니다.`,
-    cutPass: (cut, c, maj) => `${cut}등까지 다음 라운드에 올라갔습니다. ${cut}등 안으로 본 심사위원이 ${c}명으로, 절반을 넘었습니다.`,
-    cutFail: (cut, c, maj) => `${cut}등까지 다음 라운드에 올라갔습니다. ${cut}등 안으로 본 심사위원은 ${c}명이었습니다. 절반을 넘으려면 ${maj}명이 필요합니다.`,
+    cutPass: (cut, c, maj, m) => `심사위원 ${m}명 중 ${c}명이 ${cut}등 안으로 봤습니다. 절반을 넘어서 다음 라운드에 올라갔습니다.`,
+    cutFail: (cut, c, maj, m) => c ? `심사위원 ${m}명 중 ${c}명만 ${cut}등 안으로 봤습니다. 다음 라운드에 가려면 절반이 넘는 ${maj}명이 필요했습니다.` : `${cut}등 안으로 본 심사위원이 없었습니다. 다음 라운드에 가려면 심사위원 ${m}명 중 ${maj}명이 필요했습니다.`,
     cutOdd: (cut, c) => `${cut}등까지 다음 라운드에 올라갔습니다. ${cut}등 안으로 본 심사위원은 ${c}명이었습니다.`,
     ahead: (name, rank) => `바로 앞 ${rank}위 ${name}: `, behind: (name, rank) => `바로 뒤 ${rank}위 ${name}: `,
-    w_window: (a, b) => `더 높은 자리에서 절반 넘는 심사위원이 모였습니다(${a}등 안 대 ${b}등 안).`,
+    w_window: (a, b) => `절반 넘는 심사위원이 더 높은 등수로 봤습니다(${a}등 안 대 ${b}등 안).`,
     w_majority: (N, a, b) => `같은 ${N}등 안인데, 그렇게 본 심사위원이 더 많았습니다(${a}명 대 ${b}명).`,
     w_sum: (a, b) => `여기까지 같아서, 심사위원들이 준 등수를 모두 더한 값이 작은 쪽이 앞섰습니다(${a} 대 ${b}).`,
     w_other: "여기까지 모두 같아서 그다음 규칙(수석 심사위원의 판단 등)으로 갈렸습니다.",
@@ -120,15 +122,16 @@ const T = {
     peers: "결승에서는 상대 역할 결승 진출자 6명도 등수를 매깁니다.",
     leanH: "여러 라운드에서 한결같았던 심사위원", leanHi: "매번 최종 등수보다 높게 봄", leanLo: "매번 최종 등수보다 낮게 봄",
     leanNone: "두 라운드 이상 심사한 사람 중에 매번 같은 쪽으로 본 심사위원은 없습니다.",
-    inWin: N => `${N}등 안으로 본 심사위원`, outWin: "그보다 낮게 본 심사위원", band: N => `절반 넘게 뜻이 모인 자리(1~${N}등)`, cutL: c => `통과선 ${c}위`, meL: r => `최종 ${r}위`,
+    inWin: N => `${N}등 안으로 본 심사위원`, outWin: "그보다 낮게 본 심사위원", band: N => `절반 넘는 심사위원이 동의한 범위(1~${N}등)`, cutL: c => `통과선 ${c}위`, meL: r => `최종 ${r}위`,
     judgesH: "심사위원이 매긴 등수", more: "앞뒤 댄서와 갈린 이유", made: "만든 사람",
-    howBtn: "채점 방식 3분 설명", howT: "등수는 이렇게 정해집니다", howEx: "아래는 설명용으로 지어낸 예입니다. 댄서 세 명, 심사위원 세 명입니다.",
+    howBtn: "그림으로 1분 설명", howT: "등수는 이렇게 정해집니다", howEx: "아래는 설명용으로 지어낸 예입니다. 댄서 세 명, 심사위원 세 명입니다.",
     caps: ["심사위원 세 명이 점수를 줍니다. 점수를 더하면 '나'가 가장 높습니다.", "점수는 버리고, 심사위원마다 몇 등으로 봤는지만 남깁니다. 점수를 후하게 주는 심사위원과 짜게 주는 심사위원의 차이가 사라집니다.", "1등 자리: 심사위원 3명 중 2명이 '가'를 1등으로 봤습니다. 절반을 넘으므로 '가'가 1등입니다. 점수 합이 높던 '나'가 아닙니다.", "2등 자리: 1등으로 본 심사위원만으로는 절반을 넘는 댄서가 없습니다. 그래서 '2등 안'으로 넓혀 봅니다. '나'는 3명 모두 2등 안으로 봤습니다. '나'가 2등입니다."],
     prev: "이전", next: "다음", replay: "처음부터", won: (r, k) => `${r}등 · ${k}/3`,
-    h4: "같으면 이 순서로 가립니다", h4l: ["더 높은 자리에서 절반 넘게 모인 쪽", "같은 자리라면 그렇게 본 심사위원이 더 많은 쪽", "그것도 같으면 심사위원들이 준 등수를 모두 더한 값이 작은 쪽", "그래도 같으면 수석 심사위원의 판단, 한 칸 더 넓혀 보기, 공동 순위"],
-    h5: "리포트의 그림 읽는 법", h5p: "가로줄은 1등부터 꼴등까지입니다. 점 하나가 심사위원 한 명이 매긴 등수입니다. 연보라 띠는 절반 넘는 심사위원이 뜻을 모은 자리이고, 그 안의 채워진 점이 그 심사위원들입니다. 점선은 다음 라운드 통과선, 세모는 최종 등수입니다.",
+    h4: "같으면 이 순서로 가립니다", h4l: ["절반 넘는 심사위원이 더 높은 등수로 본 쪽", "같은 등수라면 그렇게 본 심사위원이 더 많은 쪽", "그것도 같으면 심사위원들이 준 등수를 모두 더한 값이 작은 쪽", "그래도 같으면 수석 심사위원의 판단, 한 칸 더 넓혀 보기, 공동 순위"],
+    h5: "리포트의 그림 읽는 법", h5p: "가로줄은 1등부터 꼴등까지입니다. 점 하나가 심사위원 한 명이 매긴 등수입니다. 연보라 띠는 절반 넘는 심사위원이 동의한 범위이고, 그 안의 채워진 점이 그 심사위원들입니다. 점선은 다음 라운드 통과선, 세모는 최종 등수입니다.",
     exL: (r, n) => `실제 예: ${r} ${n}위 댄서의 그림`,
     dancer: "댄서", sumL: "합", judgeL: "심사", rankOf: "등",
+    first: "처음 보시나요?", detail: "더 자세히 보기", whyRank: r => `${r}위가 나온 과정`, lineup: r => `이 등수가 높은 댄서부터 차례로 줄을 세운 결과가 ${r}위입니다.`,
     foot1: "공식 사이트에 공개된 결과를 다시 정리한 비공식 페이지입니다. 등수와 심사위원별 등수는 공개된 그대로이고, 설명 문장은 그 숫자로 계산했습니다.",
     foot2: "원본", fetched: "받은 날", notfound: "댄서를 찾지 못했습니다.",
   },
@@ -139,10 +142,10 @@ const T = {
     reached: (r, n) => `${r}, #${n}`, of: n => `of ${n}`, adv: "Advanced", out: "Out", pathH: "Round by round",
     headline: (name, r, rank, n) => `${name} placed ${rank} of ${n} in the ${r}.`,
     how: "This competition does not add up points. Each judge ranks the dancers, and a place goes to whoever a majority of judges put inside the smallest top-N.",
-    window: (maj, m, N, k) => `A majority of the ${m} judges is ${maj}. The majority was first reached at top ${N}, where ${k} judges had this dancer.`,
+    window: (maj, m, N, k) => `${k} of the ${m} judges had this dancer in their top ${N}. That is the highest place more than half of the judges agreed on.`,
     chips: N => `Each judge's ranking. Blue cells are the judges who had this dancer in their top ${N}.`,
-    cutPass: (cut, c, maj) => `The cut was place ${cut}. ${c} judges had this dancer in their top ${cut}, which meets the majority of ${maj}.`,
-    cutFail: (cut, c, maj) => `The cut was place ${cut}. ${c} judges had this dancer in their top ${cut}; a majority is ${maj}.`,
+    cutPass: (cut, c, maj, m) => `${c} of the ${m} judges had this dancer in their top ${cut}. That is more than half, so the dancer advanced.`,
+    cutFail: (cut, c, maj, m) => `Only ${c} of the ${m} judges had this dancer in their top ${cut}. Advancing needed more than half: ${maj}.`,
     cutOdd: (cut, c) => `The cut was place ${cut}. ${c} judges had this dancer in their top ${cut}.`,
     ahead: (name, rank) => `Just ahead, #${rank} ${name}: `, behind: (name, rank) => `Just behind, #${rank} ${name}: `,
     w_window: (a, b) => `reached a majority in a smaller window (top ${a} against top ${b}).`,
@@ -159,13 +162,14 @@ const T = {
     leanNone: "No judge who scored two or more rounds leaned the same way every time.",
     inWin: N => `In their top ${N}`, outWin: "Outside", band: N => `Majority window (1 to ${N})`, cutL: c => `Cut: ${c}`, meL: r => `Placed ${r}`,
     judgesH: "Each judge's ranking", more: "Against the dancers next to you", made: "Made by",
-    howBtn: "How scoring works (3 min)", howT: "How a place is decided", howEx: "A made-up example to explain the method: three dancers, three judges.",
+    howBtn: "See it in one minute", howT: "How a place is decided", howEx: "A made-up example to explain the method: three dancers, three judges.",
     caps: ["Three judges give scores. Dancer B has the highest total.", "The scores are dropped. Only where each judge ranked the dancer is kept, so a generous judge and a strict judge weigh the same.", "First place: two judges ranked A first. That is a majority of three, so A is first, not B with the higher total.", "Second place: nobody has a majority of firsts, so the window widens to top 2. All three judges have B in their top 2. B is second."],
     prev: "Back", next: "Next", replay: "Replay", won: (r, k) => `#${r} · ${k}/3`,
     h4: "Ties are broken in this order", h4l: ["Majority reached in the smaller window", "Same window: the bigger majority", "Still equal: the lower sum of rankings", "Still equal: head judge, a wider window, or a shared place"],
     h5: "How to read the chart in a report", h5p: "The line runs from first place to last. Each dot is one judge's ranking. The blue band is the window where the majority was reached, and the filled dots inside it are the judges who made that majority. The dashed line is the cut for the next round; the triangle is the final place.",
     exL: (r, n) => `A real example: the dancer placed ${n} in the ${r}`,
     dancer: "Dancer", sumL: "Total", judgeL: "Judge", rankOf: "",
+    first: "New here?", detail: "More detail", whyRank: r => `How place ${r} came out`, lineup: r => `Lining the dancers up by that place, best first, gives place ${r}.`,
     foot1: "An unofficial page that re-presents results published on the official site. Places and judges' rankings are as published; the explanations are computed from those numbers.",
     foot2: "Source", fetched: "Fetched", notfound: "Dancer not found.",
   },
@@ -189,7 +193,7 @@ function shell(body) {
 
 function home(role, q = "") {
   const roles = rolesOf(ev);
-  shell(`<div class="panel"><p>${t().sub}</p><p class="soft">${t().how}</p><p><a class="btn" href="#/how">${t().howBtn}</a></p>
+  shell(`<div class="panel"><p>${t().sub}</p><div class="tip"><p><b>${t().first}</b> ${t().how}</p><a class="btn" href="#/how">${t().howBtn}</a></div>
     <input id="q" type="search" placeholder="${t().search}" aria-label="${t().search}" value="${esc(q)}" autocomplete="off"></div>
     <div class="tabs">${roles.map(r => `<a class="btn" href="#/${r}" aria-pressed="${r === role}">${t()[r]}</a>`).join("")}</div>
     <div class="panel"><ol class="list" id="list"></ol></div>`);
@@ -226,22 +230,23 @@ function strip(round, row, a) {
 }
 
 function roundCard({ round, row }) {
-  const a = analyze(round, row), x = t(), facts = [];
-  if (round.cut) facts.push(row.adv === (a.inCut >= a.maj) ? (row.adv ? x.cutPass : x.cutFail)(round.cut, a.inCut, a.maj) : x.cutOdd(round.cut, a.inCut));
+  const a = analyze(round, row), x = t(), facts = [], win = x.window(a.maj, row.m, row.topN, row.k) + (row.topN === row.rank ? "" : " " + x.lineup(row.rank));
+  // 탈락·통과는 통과선 기준으로 한 줄. 통과선 문장이 결과와 어긋나는 드문 경우와 결승은 등수 문장을 쓴다.
+  const plain = round.cut && row.adv === (a.inCut >= a.maj);
+  const lead = plain ? (row.adv ? x.cutPass : x.cutFail)(round.cut, a.inCut, a.maj, row.m) : win;
   if (a.prev) facts.push(esc(x.ahead(a.prev.row.name, a.prev.row.rank)) + whyText(a.prev.why, a.prev.row, row));
   if (a.next) facts.push(esc(x.behind(a.next.row.name, a.next.row.rank)) + whyText(a.next.why, row, a.next.row));
-  const hi = a.order[0], lo = a.order.at(-1);
-  facts.push(esc(x.best(jname(round, hi.judge), hi.mark)) + " · " + esc(x.worst(jname(round, lo.judge), lo.mark)));
   if (round.final) facts.push(x.firsts(a.firsts));
   facts.push(a.sumRank === row.rank ? x.sumSame(row.rank) : x.sumDiff(a.sumRank, row.rank));
   const tag = round.final ? "" : `<span class="pill${row.adv ? " pass" : ""}">${row.adv ? x.adv : x.out}</span>`;
   return `<section class="panel" id="r-${round.name}"><div class="rh"><h2>${x[round.name]}</h2><div class="place" style="font-size:15px"><b style="font-size:28px">${row.rank}</b> <span style="font-size:14px">/ ${a.n}</span></div>${tag}</div>
-    <p class="lead">${x.window(a.maj, row.m, row.topN, row.k)}</p>
+    <p class="lead">${lead}</p>
     ${strip(round, row, a)}
-    <ul class="facts">${facts.map(f => `<li>${f}</li>`).join("")}</ul>
-    <h3>${x.judgesH}</h3>${round.peers ? `<p class="soft">${x.peers}</p>` : ""}
+    ${plain ? `<div><h3>${x.whyRank(row.rank)}</h3><p>${win}</p></div>` : ""}
+    <div><h3>${x.judgesH}</h3>${round.peers ? `<p class="soft">${x.peers}</p>` : ""}
     <ul class="judges">${a.order.map(o => `<li><i${o.mark <= row.topN ? "" : ' class="o"'}></i><span>${esc(jname(round, o.judge))}${o.coi ? "*" : ""}</span><b>#${o.mark}</b></li>`).join("")}</ul>
-    ${a.order.some(o => o.coi) ? `<p class="soft">${x.coi}</p>` : ""}</section>`;
+    ${a.order.some(o => o.coi) ? `<p class="soft">${x.coi}</p>` : ""}</div>
+    <details><summary>${x.detail}</summary><ul class="facts">${facts.map(f => `<li>${f}</li>`).join("")}</ul></details></section>`;
 }
 
 function report(role, bib) {
@@ -253,7 +258,7 @@ function report(role, bib) {
     <section class="panel"><div class="hero"><div class="place"><b>${me.rank}</b> <span>/ ${last.round.rows.length}</span></div>
       <div><h2>${esc(me.name)}</h2><p class="soft">${esc(me.country)} · ${x[role]} · ${x.bib} ${esc(me.bib)}</p><p>${esc(x.headline(me.name, x[last.round.name], me.rank, last.round.rows.length))}</p></div></div>
       ${steps.length < 2 ? "" : `<div class="steps">${steps.map(s => `<div class="step${s === last ? " last" : ""}"><small>${x[s.round.name]}</small><b>${s.row.rank}</b> <span>/ ${s.round.rows.length}</span></div>`).join("")}</div>`}
-      <p class="soft">${x.how} <a href="#/how">${x.howBtn}</a></p></section>
+      <div class="tip"><p><b>${x.first}</b> ${x.how}</p><a class="btn" href="#/how">${x.howBtn}</a></div></section>
     ${steps.map(roundCard).join("")}
     ${steps.length > 1 ? `<section class="panel"><h2>${x.leanH}</h2>${lean.higher.length || lean.lower.length ? `<ul class="facts">
       ${lean.higher.length ? `<li>${x.leanHi}: ${names(lean.higher, last.round)}</li>` : ""}${lean.lower.length ? `<li>${x.leanLo}: ${names(lean.lower, last.round)}</li>` : ""}</ul>` : `<p>${x.leanNone}</p>`}</section>` : ""}`);
