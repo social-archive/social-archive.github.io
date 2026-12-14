@@ -41,7 +41,7 @@ Supabase Authentication → URL Configuration의 Redirect URLs에 `https://socia
 
 ## Jack & Jill 순위 리포트 (`/jnj/`)
 
-https://social-archive.github.io/jnj/ 는 Bachata Social World Cup이 공개한 결과를 댄서별로 풀어 주는 비공식 정적 페이지입니다. 리서치 랭크 화면과 별개이고 백엔드를 쓰지 않습니다.
+https://social-archive.github.io/jnj/ 는 Bachata Social World Cup이 공개한 결과를 댄서별로 풀어 주는 비공식 정적 페이지입니다. 리서치 랭크 화면과 별개이고 백엔드를 쓰지 않습니다. 2026-12-14부터 배포 워크플로는 `/jnj/`만 올리고 첫 화면은 `/jnj/`로 넘깁니다(리서치 랭크 첫 화면은 배포하지 않음).
 
 - `public/jnj/index.html`: 화면(한국어·영어). `public/jnj/rp.js`: 계산. `public/jnj/data/<대회>.json`: 대회 한 개의 라운드별 결과.
 - 검증: `jnj.test.js`가 공개된 확정 범위·과반 수와 심사위원별 순위가 맞는지 전 행을 확인합니다.

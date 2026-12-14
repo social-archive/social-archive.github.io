@@ -40,14 +40,18 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Test
         run: npm test
-      - name: Build
-        run: npm run build
+      # 리서치 랭크 첫 화면은 내려 둔 상태라 다시 올리지 않는다. /jnj/만 올리고 첫 화면은 그쪽으로 넘긴다.
+      - name: Assemble Jack & Jill site
+        run: |
+          mkdir -p _site
+          cp -r public/jnj _site/jnj
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/jnj/"><title>Jack &amp; Jill</title><a href="/jnj/">Jack &amp; Jill</a>\n' > _site/index.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
